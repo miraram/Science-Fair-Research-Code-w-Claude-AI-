@@ -1,139 +1,134 @@
-# 🧬 Drug Docking Automation Script
+# Drug Docking Automation Script
 
-Automated workflow for FDA-approved drug docking simulations with Rab27a protein.
+An automated workflow for running FDA-approved drug docking simulations against the Rab27a protein.
 
-## What This Script Does
+---
 
-1. **Fetches FDA-approved drugs** from ChemInfo DrugBank
-2. **Looks up SMILES notation** for each drug from PubChem
-3. **Downloads the Rab27a protein structure** (PDB file) from AlphaFold
-4. **Submits docking simulations** to SwissDock for each drug
+## What It Does
 
-## 📋 Prerequisites
+- Pulls FDA-approved drugs from ChemInfo DrugBank
+- Looks up SMILES notation for each drug via PubChem
+- Downloads the Rab27a protein structure (PDB file) from AlphaFold
+- Submits docking simulations to SwissDock for each drug
 
-- **Python 3.10+** installed
-- **VS Code** with Python extension
-- **Internet connection**
+---
 
-## 🚀 Setup Instructions (VS Code)
+## Setup (VS Code)
 
-### Step 1: Open the folder in VS Code
+**1. Open the project folder**
 
+Go to `File → Open Folder` and select `drug_docking_automation`.
+
+**2. Open a terminal**
+
+Go to `Terminal → New Terminal` or press `` Ctrl+` ``.
+
+**3. Create a virtual environment**
+
+Windows:
 ```
-File → Open Folder → Select "drug_docking_automation"
-```
-
-### Step 2: Open Terminal in VS Code
-
-```
-Terminal → New Terminal (or press Ctrl+`)
-```
-
-### Step 3: Create a virtual environment
-
-**Windows:**
-```bash
 python -m venv venv
 venv\Scripts\activate
 ```
 
-**Mac/Linux:**
-```bash
+Mac/Linux:
+```
 python3 -m venv venv
 source venv/bin/activate
 ```
 
-### Step 4: Install dependencies
-
-```bash
+**4. Install dependencies**
+```
 pip install -r requirements.txt
 ```
 
-### Step 5: Install Playwright browsers
-
-```bash
+**5. Install Playwright**
+```
 playwright install chromium
 ```
 
-### Step 6: Run the script
-
-```bash
+**6. Run the script**
+```
 python main.py
 ```
 
-## ⚙️ Configuration
+---
 
-Edit the `CONFIG` dictionary in `main.py` to customize:
+## Configuration
+
+Open `main.py` and edit the `CONFIG` dictionary to match your setup:
 
 ```python
 CONFIG = {
-    "email": "mira.ram2020@gmail.com",      # Your email for SwissDock
-    "protein_name": "Rab27a",                # Target protein name
+    "email": "your@email.com",               # Where SwissDock sends results
+    "protein_name": "Rab27a",                # Target protein
     "alphafold_url": "https://...",          # AlphaFold entry URL
-    "output_folder": "Docking_Simulations",  # Where to save files
-    "headless": False,                       # True = no browser window
+    "output_folder": "Docking_Simulations",  # Local output path
+    "headless": False,                       # Set True to hide the browser
     "slow_mo": 500,                          # Delay between actions (ms)
 }
 ```
 
-## 📁 Output
+---
 
-- **PDB files** are saved to `~/Docking_Simulations/`
-- **Docking results** will be emailed to the configured email address
+## Output
 
-## ⚠️ Important Notes
+- PDB files are saved to `~/Docking_Simulations/`
+- Docking results are emailed to the address in your config
 
-1. **Website Changes**: Web automation is fragile. If websites update their UI, selectors may need adjustment.
+---
 
-2. **Rate Limiting**: Be respectful of the services. The script includes delays between requests.
+## Things to Know
 
-3. **Manual Intervention**: Some sites may have CAPTCHAs or require login. You may need to intervene manually.
+**Web automation is fragile.** If a site updates its UI, selectors may break and need adjusting.
 
-4. **SwissDock Queues**: Docking jobs are queued on SwissDock servers. Results arrive via email.
+**Be respectful of rate limits.** The script includes delays between requests, but don't hammer the APIs.
 
-## 🔧 Troubleshooting
+**CAPTCHAs happen.** Some sites may require a login or manual intervention — keep an eye on it the first time you run it.
 
-### "Playwright not found"
-```bash
+**SwissDock uses a queue.** Results don't come back instantly; they'll arrive by email once the job finishes.
+
+---
+
+## Troubleshooting
+
+**"Playwright not found"**
+```
 pip install playwright
 playwright install
 ```
 
-### "Browser not opening"
-- Make sure `headless: False` is set
+**Browser isn't opening**
+- Make sure `headless` is set to `False`
 - Try running `playwright install chromium` again
 
-### "Element not found" errors
-- Websites may have updated their UI
-- Try increasing `slow_mo` value
-- Check if the website requires login
+**"Element not found" errors**
+- The site's UI may have changed
+- Try increasing the `slow_mo` value
+- Check if a login is required
 
-### "Download failed"
+**Download failed**
 - Check your internet connection
-- The download folder may not have write permissions
+- Make sure the output folder has write permissions
 
-## 📝 Customizing for Different Proteins
+---
 
-To dock against a different protein:
+## Using a Different Protein
 
-1. Find the protein on AlphaFold: https://alphafold.ebi.ac.uk/
-2. Copy the entry URL
-3. Update `CONFIG["alphafold_url"]` in the script
-4. Update `CONFIG["protein_name"]` for job naming
+1. Find your protein on [AlphaFold](https://alphafold.ebi.ac.uk/)
+2. Copy its entry URL
+3. Update `CONFIG["alphafold_url"]` and `CONFIG["protein_name"]` in `main.py`
+4. Or download and use PDB file from AlphaFold
 
-## 🤝 Manual Fallback
+---
 
-If automation fails, here are the manual steps:
+## Fallback (Manual)
 
-1. Go to https://pubchem.ncbi.nlm.nih.gov/
-2. Search for your drug
-3. Copy the "Canonical SMILES" value
-4. Go to https://www.swissdock.ch/
-5. Click "Docking with AutoDock Vina"
-6. Paste SMILES, click "Prepare Ligand"
-7. Upload PDB file, click "Prepare Target"
-8. Check parameters, enter email, start docking
+If the automation breaks, here's how to do it by hand:
 
-## 📄 License
-
-This script is provided for educational and research purposes.
+1. Go to [PubChem](https://pubchem.ncbi.nlm.nih.gov/) and search for your drug
+2. Copy the "Canonical SMILES" value
+3. Go to [SwissDock](https://www.swissdock.ch/) and click "Docking with AutoDock Vina"
+4. Paste the SMILES and click "Prepare Ligand"
+5. Upload your PDB file and click "Prepare Target"
+6. Review the parameters, enter your email, and start the job
